@@ -1,7 +1,6 @@
 // Treino ou Bomba: funciona offline. Abre na hora pelo cache e atualiza em segundo plano.
-const CACHE = "tob-4fa9026d68";
-const FILES = ["./", "index.html", "local.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-  "barlow-condensed-latin-600-normal.woff2","barlow-condensed-latin-700-normal.woff2","barlow-condensed-latin-800-normal.woff2","inter-latin-400-normal.woff2","inter-latin-500-normal.woff2","inter-latin-600-normal.woff2","inter-latin-700-normal.woff2"];
+const CACHE = "tob-0983240043";
+const FILES = ["./", "index.html", "local.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "anton-latin-400-normal.woff2", "archivo-latin-400-normal.woff2", "archivo-latin-500-normal.woff2", "archivo-latin-600-normal.woff2", "archivo-latin-700-normal.woff2", "archivo-latin-800-normal.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
