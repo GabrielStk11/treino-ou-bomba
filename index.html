@@ -312,15 +312,40 @@ function historyCard() {
     <div class="legend"><span>💪 treinou</span><span>💣 faltou</span><span>😴 descanso</span><span>🃏 coringa</span></div></div>`;
 }
 
+// ---------- instalar como app ----------
+let installEvt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (view === "main" && S) render(); });
+addEventListener("appinstalled", () => { installEvt = null; flash = {type:"ok", text:"App instalado! Abra pelo ícone Treino ou Bomba."}; render(); });
+function installCard() {
+  if (LOCAL === false || isStandalone() || !/^https?:/.test(location.protocol)) return "";
+  if (installEvt) return `<div class="card st-ok"><div class="hero"><div class="ic" aria-hidden="true">📲</div><div><p class="big">Instalar no celular</p><p class="mut">Vira um app com ícone próprio e funciona sem internet.</p></div></div>
+    <button class="primary" id="installBtn" style="margin-top:12px">📲 Instalar app</button></div>`;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const inApp = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+  const how = ios ? "No iPhone: abra este link no <b>Safari</b>, toque em compartilhar e depois em <b>Adicionar à Tela de Início</b>."
+    : inApp ? "Você abriu dentro de outro app. Toque em <b>⋮</b> e escolha <b>Abrir no Chrome</b>, ou copie o link abaixo e cole no Chrome."
+    : "Toque em <b>⋮</b> (canto de cima) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial → Instalar</b>.";
+  return `<div class="card st-warn"><div class="hero"><div class="ic" aria-hidden="true">📲</div><div><p class="big">Instalar no celular</p><p class="mut">${how}</p></div></div>
+    <button class="ghost" id="copyLink" style="margin-top:12px">Copiar link do app</button></div>`;
+}
+
 function renderMain() {
   shell(TITLES.main, `<span class="chipst" aria-label="Sequência de ${S.streak} dias">🔥 ${S.streak}</span>`);
   $app.innerHTML = `
     ${msgHtml()}
+    ${installCard()}
     ${statusCard()}
     ${S.configured ? todayCard() + workoutCard() + dietCard() + historyCard() : ""}`;
   bindCommon();
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   on("takePhoto", openCamera);
+  on("installBtn", async () => { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r?.outcome !== "accepted") render(); });
+  on("copyLink", async () => {
+    const url = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(url); flash = {type:"ok", text:"Link copiado. Cole no Chrome."}; } catch { flash = {type:"ok", text:url}; }
+    msgHtml();
+  });
   on("joker", async () => {
     if (!confirm("Usar um coringa hoje? Hoje não vai contar como falta.")) return;
     await act(() => api("/api/joker", {method:"POST"}), "Coringa usado.");
